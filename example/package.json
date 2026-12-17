@@ -1,0 +1,1 @@
+{"name":"invoices","scripts":{"dev":"vite","test":"vitest","lint":"eslint .","build":"vite build"}}
