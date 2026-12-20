@@ -103,5 +103,9 @@ out = spawnSync(process.execPath, [cli, path.join(root, ".cursor/rules/style.mdc
 ok("cursor rule file checks against the repo root", JSON.parse(out.stdout)[0].repo.summary.join(" ").includes("1 command match"), out.stdout);
 ok("--version", execFileSync(process.execPath, [cli, "--version"], { encoding: "utf8" }).trim() === require("../package.json").version);
 
+const hasPh = (txt) => check(txt).penalties.some((p) => p.id === "placeholders");
+ok("template syntax in code isn't a placeholder", !hasPh("# Docs\n\nUse `{{< foo >}}` in content.\n\n```sh\ngit checkout -b <your-branch>\n```\n"));
+ok("placeholder in prose still caught", hasPh("# Docs\n\nThis project is <your project name>. TODO: commands.\n"));
+ok("hugo counts as a command", check("# Site\n\n```sh\nhugo server\n```\n").stats.commands === 1);
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
