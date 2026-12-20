@@ -114,5 +114,17 @@ ok("hugo counts as a command", check("# Site\n\n```sh\nhugo server\n```\n").stat
   const r = repo.check(tmp, "Images are built with `pnpm deploy`.\n\n```sh\npnpm build\n```\n");
   ok("pnpm deploy is a pnpm command, not a missing script", !r.findings.some((f) => /deploy/.test(f.label)));
 }
+{
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "amc-"));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ name: "x", scripts: { build: "tsc" } }));
+  fs.writeFileSync(path.join(tmp, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
+  fs.mkdirSync(path.join(tmp, "scripts", "size"), { recursive: true });
+  fs.writeFileSync(path.join(tmp, "scripts", "size", "package.json"), JSON.stringify({ name: "size", scripts: { size: "node bundle.mjs" } }));
+  fs.writeFileSync(path.join(tmp, "scripts", "size", ".npmrc"), "package-lock=false\n");
+  let r = repo.check(tmp, "Run `npm run size` from `scripts/size/` after `pnpm build`.\n");
+  ok("npm inside a sub-folder with its own setup isn't a mismatch", !r.findings.some((f) => f.kind === "pm"));
+  r = repo.check(tmp, "Lint with `npm run lint`.\n");
+  ok("npm at the root of a pnpm repo is still flagged", r.findings.some((f) => f.kind === "pm"));
+}
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
