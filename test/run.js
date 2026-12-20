@@ -107,5 +107,12 @@ const hasPh = (txt) => check(txt).penalties.some((p) => p.id === "placeholders")
 ok("template syntax in code isn't a placeholder", !hasPh("# Docs\n\nUse `{{< foo >}}` in content.\n\n```sh\ngit checkout -b <your-branch>\n```\n"));
 ok("placeholder in prose still caught", hasPh("# Docs\n\nThis project is <your project name>. TODO: commands.\n"));
 ok("hugo counts as a command", check("# Site\n\n```sh\nhugo server\n```\n").stats.commands === 1);
+{
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "amc-"));
+  fs.writeFileSync(path.join(tmp, "package.json"), JSON.stringify({ name: "x", scripts: { build: "tsc" } }));
+  fs.writeFileSync(path.join(tmp, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
+  const r = repo.check(tmp, "Images are built with `pnpm deploy`.\n\n```sh\npnpm build\n```\n");
+  ok("pnpm deploy is a pnpm command, not a missing script", !r.findings.some((f) => /deploy/.test(f.label)));
+}
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
