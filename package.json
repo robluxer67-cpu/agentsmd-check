@@ -1,6 +1,6 @@
 {
   "name": "agentsmd-check",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Score your AGENTS.md, CLAUDE.md and Cursor rules, and check that the commands and folders they mention exist in your repo.",
   "bin": {
     "agentsmd-check": "bin/agentsmd-check.js"
